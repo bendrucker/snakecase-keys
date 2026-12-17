@@ -19,7 +19,7 @@
     "default": "./index.js"
   },
   "scripts": {
-    "test": "standard && node --test test.js && tsd"
+    "test": "standard && node --test test.js property.test.js && tsd"
   },
   "keywords": [
     "snake",
@@ -29,6 +29,7 @@
     "object"
   ],
   "devDependencies": {
+    "@hegeldev/hegel": "^0.6.7",
     "standard": "^17.0.0",
     "tsd": "^0.33.0"
   },
