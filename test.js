@@ -77,6 +77,19 @@ test('shouldRecurse option', () => {
   )
 })
 
+test('plain object with a constructor key', () => {
+  assert.deepEqual(Snake({ constructor: 'fooBar' }), { constructor: 'fooBar' })
+  assert.deepEqual(Snake({ constructor: { fooBar: 1 } }), { constructor: { foo_bar: 1 } })
+  assert.deepEqual(Snake([{ constructor: 1, fooBar: 2 }]), [{ constructor: 1, foo_bar: 2 }])
+})
+
+test('not a plain object(null prototype)', () => {
+  assert.throws(
+    () => Snake(Object.create(null)),
+    { message: 'obj must be an plain object' }
+  )
+})
+
 test('not a plain object(primitive value)', () => {
   assert.throws(
     () => Snake(1),
