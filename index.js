@@ -7,7 +7,7 @@ const PlainObjectConstructor = {}.constructor
 
 function snakecaseKeys (obj, options) {
   if (Array.isArray(obj)) {
-    if (obj.some(item => item.constructor !== PlainObjectConstructor)) {
+    if (!obj.every(isPlainObject)) {
       throw new Error('obj must be array of plain objects')
     }
 
@@ -25,7 +25,7 @@ function snakecaseKeys (obj, options) {
       }, options)
     })
   } else {
-    if (obj.constructor !== PlainObjectConstructor) {
+    if (!isPlainObject(obj)) {
       throw new Error('obj must be an plain object')
     }
   }
@@ -43,11 +43,17 @@ function snakecaseKeys (obj, options) {
   }, options)
 }
 
+// Read the constructor from the prototype so an own `constructor` key does not count
+function isPlainObject (value) {
+  return Object.getPrototypeOf(value)?.constructor === PlainObjectConstructor
+}
+
 function matches (patterns, value) {
   return patterns.some(pattern => {
     return typeof pattern === 'string'
       ? pattern === value
-      : pattern.test(value)
+      // search ignores lastIndex, so global and sticky patterns match every key the same way
+      : value.search(pattern) !== -1
   })
 }
 

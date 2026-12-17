@@ -48,6 +48,17 @@ test('exclude', () => {
   )
 })
 
+test('exclude with global and sticky regexes', () => {
+  assert.deepEqual(
+    Snake({ fooBar: 1, fooBaz: 2, fooQux: 3 }, { exclude: [/^foo/g] }),
+    { fooBar: 1, fooBaz: 2, fooQux: 3 }
+  )
+  assert.deepEqual(
+    Snake({ fooBar: 1, fooBaz: 2, barBaz: 3 }, { exclude: [/foo/y] }),
+    { fooBar: 1, fooBaz: 2, bar_baz: 3 }
+  )
+})
+
 test('parsing options', () => {
   const splitOnCamelCase = input => input.split(/(?=[A-Z])/)
   assert.deepEqual(
@@ -74,6 +85,19 @@ test('shouldRecurse option', () => {
       foo_bar: { bar_baz: 'qux' },
       foo_date: date
     }
+  )
+})
+
+test('plain object with a constructor key', () => {
+  assert.deepEqual(Snake({ constructor: 'fooBar' }), { constructor: 'fooBar' })
+  assert.deepEqual(Snake({ constructor: { fooBar: 1 } }), { constructor: { foo_bar: 1 } })
+  assert.deepEqual(Snake([{ constructor: 1, fooBar: 2 }]), [{ constructor: 1, foo_bar: 2 }])
+})
+
+test('not a plain object(null prototype)', () => {
+  assert.throws(
+    () => Snake(Object.create(null)),
+    { message: 'obj must be an plain object' }
   )
 })
 
