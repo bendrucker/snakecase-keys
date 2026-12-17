@@ -48,6 +48,17 @@ test('exclude', () => {
   )
 })
 
+test('exclude with global and sticky regexes', () => {
+  assert.deepEqual(
+    Snake({ fooBar: 1, fooBaz: 2, fooQux: 3 }, { exclude: [/^foo/g] }),
+    { fooBar: 1, fooBaz: 2, fooQux: 3 }
+  )
+  assert.deepEqual(
+    Snake({ fooBar: 1, fooBaz: 2, barBaz: 3 }, { exclude: [/foo/y] }),
+    { fooBar: 1, fooBaz: 2, bar_baz: 3 }
+  )
+})
+
 test('parsing options', () => {
   const splitOnCamelCase = input => input.split(/(?=[A-Z])/)
   assert.deepEqual(

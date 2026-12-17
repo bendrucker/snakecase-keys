@@ -52,7 +52,8 @@ function matches (patterns, value) {
   return patterns.some(pattern => {
     return typeof pattern === 'string'
       ? pattern === value
-      : pattern.test(value)
+      // search ignores lastIndex, so global and sticky patterns match every key the same way
+      : value.search(pattern) !== -1
   })
 }
 
