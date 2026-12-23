@@ -4,7 +4,7 @@
   "main": "./index.js",
   "module": "./index.js",
   "types": "./index.d.ts",
-  "version": "9.0.2",
+  "version": "9.0.3",
   "description": "Convert an object's keys to snake case",
   "license": "MIT",
   "repository": "bendrucker/snakecase-keys",
@@ -19,7 +19,7 @@
     "default": "./index.js"
   },
   "scripts": {
-    "test": "standard && node --test test.js && tsd"
+    "test": "standard && node --test test.js property.test.js && tsd"
   },
   "keywords": [
     "snake",
@@ -29,6 +29,7 @@
     "object"
   ],
   "devDependencies": {
+    "@hegeldev/hegel": "^0.6.7",
     "standard": "^17.0.0",
     "tsd": "^0.33.0"
   },
@@ -38,7 +39,7 @@
   ],
   "dependencies": {
     "change-case": "^5.4.4",
-    "map-obj": "^5.0.2",
+    "map-obj": "^7.0.0",
     "type-fest": "^6.0.3"
   },
   "engines": {
