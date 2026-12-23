@@ -1,0 +1,72 @@
+name: release
+
+# Publishes when a change to main carries a package.json version that isn't on
+# npm yet. To release, merge a version bump.
+on:
+  push:
+    branches:
+    - main
+    paths:
+    - package.json
+    - .github/workflows/release.yml
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  version:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      publish: ${{ steps.version.outputs.publish }}
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+    - id: version
+      run: |
+        name=$(jq -r .name package.json)
+        version=$(jq -r .version package.json)
+        status=$(curl -sS -o /dev/null -w '%{http_code}' "https://registry.npmjs.org/$name/$version")
+        case $status in
+          200) publish=false ;;
+          404) publish=true ;;
+          *) echo "npm returned $status for $name@$version" >&2; exit 1 ;;
+        esac
+        echo "version=$version" >> "$GITHUB_OUTPUT"
+        echo "publish=$publish" >> "$GITHUB_OUTPUT"
+
+  test:
+    needs: version
+    if: needs.version.outputs.publish == 'true'
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+    - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      with:
+        node-version: 22
+    - run: npm install
+    - run: npm test
+
+  # Installs no dependencies, so none of them can use the publish rights.
+  publish:
+    needs: [version, test]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+    - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      with:
+        node-version: 24
+        registry-url: https://registry.npmjs.org
+    # npm exchanges the workflow's OIDC token for publish rights, so no token
+    # secret exists, and provenance is attached automatically.
+    - run: npm publish
+    - run: gh release create "$TAG" --target "$GITHUB_SHA" --generate-notes
+      env:
+        GH_TOKEN: ${{ github.token }}
+        TAG: v${{ needs.version.outputs.version }}
